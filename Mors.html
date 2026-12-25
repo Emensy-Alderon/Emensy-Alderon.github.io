@@ -305,8 +305,11 @@
   const callSign = getCallSign();
   callsignElement.textContent = callSign;
 
-  // ALFABETO MORSE
+  
+  // ALFABETO MORSE COMPLETO
+
   const MORSE = {
+    // LETTERE
     A: ".-", B: "-...", C: "-.-.", D: "-..",
     E: ".", F: "..-.", G: "--.", H: "....",
     I: "..", J: ".---", K: "-.-", L: ".-..",
@@ -315,54 +318,58 @@
     U: "..-", V: "...-", W: ".--", X: "-..-",
     Y: "-.--", Z: "--..",
 
-    0: "-----", 1: ".----", 2: "..---",
-    3: "...--", 4: "....-", 5: ".....",
-    6: "-....", 7: "--...", 8: "---..",
+    // NUMERI
+    0: "-----",
+    1: ".----",
+    2: "..---",
+    3: "...--",
+    4: "....-",
+    5: ".....",
+    6: "-....",
+    7: "--...",
+    8: "---..",
     9: "----.",
 
-    ".": ".-.-.-", ",": "--..--", "?": "..--..",
-    "!": "-.-.--", "/": "-..-."
+    // PUNTEGGIATURA
+    ".": ".-.-.-",
+    ",": "--..--",
+    "?": "..--..",
+    "!": "-.-.--",
+    "'": ".----.",
+    '"': ".-..-.",
+    ":": "---...",
+    ";": "-.-.-.",
+    "/": "-..-.",
+    "(": "-.--.",
+    ")": "-.--.-",
+    "&": ".-...",
+    
+    // SIMBOLI
+    "=": "-...-",
+    "+": ".-.-.",
+    "-": "-....-",
+    "_": "..--.-",
+    "$": "...-..-",
+    "@": ".--.-.",
+    
+    // SPAZIO
+    " ": "/"
   };
 
   const REVERSE_MORSE = Object.fromEntries(
     Object.entries(MORSE).map(([letter, code]) => [code, letter])
   );
 
+  // CONVERSIONE TESTO -> MORSE
   function textToMorse(text) {
-    return text.toUpperCase().split("").map(char => {
-      if (char === " ") return "/";
-      return MORSE[char] || "";
-    }).filter(Boolean).join(" ");
-  }
-
-  // VISUALIZZAZIONE
-  function addMessage(data) {
-    const mode = document.getElementById("displayMode").value;
-    const message = document.createElement("div");
-    message.className = "message";
-
-    const name = document.createElement("div");
-    name.className = "callsign";
-    name.textContent = data.callSign || "STAZIONE";
-
-    const body = document.createElement("div");
-    body.className = "message-text";
-
-    const text = document.createElement("div");
-    text.textContent = data.text || "";
-
-    const morse = document.createElement("div");
-    morse.textContent = data.morse || "";
-    morse.style.color = "#9cbbff";
-    morse.style.marginTop = "5px";
-
-    if (mode === "text" || mode === "both") body.appendChild(text);
-    if (mode === "morse" || mode === "both") body.appendChild(morse);
-
-    message.appendChild(name);
-    message.appendChild(body);
-    chat.appendChild(message);
-    chat.scrollTop = chat.scrollHeight;
+    return text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toUpperCase()
+      .split("")
+      .map(char => MORSE[char] || "")
+      .filter(Boolean)
+      .join(" ");
   }
 
   // AUTENTICAZIONE E CHAT
@@ -427,103 +434,119 @@
       "Errore di connessione Firebase: " + error.message;
   }
 
+ 
   // TRASMISSIONE MANUALE MORSE
+  
   let currentCode = "";
   let lastRelease = 0;
   let audioContext = null;
   let oscillator = null;
-
+  let pressStart = 0;
+  let letterTimer = null;
+  let wordTimer = null;
+  
   function updatePreview() {
     morsePreview.textContent = currentCode;
   }
-
+  
   function finishLetter() {
     if (!currentCode) return;
-
+  
     const letter = REVERSE_MORSE[currentCode] || "";
+  
     input.value += letter;
     currentCode = "";
+  
     updatePreview();
   }
-
+  
   function startTone() {
     if (!document.getElementById("audioEnabled").checked) return;
-
+  
     try {
       if (!audioContext) {
         audioContext = new AudioContext();
       }
-
+  
       audioContext.resume();
-
+  
       oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
-
+  
       oscillator.frequency.value =
         Number(document.getElementById("frequency").value);
-
-      gain.gain.value = 0.035;
-
+  
+      gain.gain.value = 0.08;
+  
       oscillator.connect(gain);
       gain.connect(audioContext.destination);
       oscillator.start();
+  
     } catch (error) {
       console.warn("Audio non disponibile", error);
     }
   }
-
+  
   function stopTone() {
     if (oscillator) {
-      try { oscillator.stop(); } catch {}
+      try {
+        oscillator.stop();
+      } catch {}
+  
       oscillator.disconnect();
       oscillator = null;
     }
   }
-
-  let pressStart = 0;
-
+  
   transmitButton.addEventListener("pointerdown", event => {
     event.preventDefault();
-
+  
     if (pressStart) return;
-
-    const gap = Date.now() - lastRelease;
-
-    if (lastRelease && gap >= 700) {
-      finishLetter();
-    }
-
-    if (lastRelease && gap >= 1600) {
-      input.value += " ";
-    }
-
+  
+    clearTimeout(letterTimer);
+    clearTimeout(wordTimer);
+  
     pressStart = Date.now();
+  
     transmitButton.classList.add("active");
-
+  
     startTone();
-
+  
     try {
       transmitButton.setPointerCapture(event.pointerId);
     } catch {}
   });
-
+  
   function endPress() {
     if (!pressStart) return;
-
+  
     const duration = Date.now() - pressStart;
     pressStart = 0;
-
+  
     stopTone();
     transmitButton.classList.remove("active");
-
+  
     currentCode += duration < 250 ? "." : "-";
     lastRelease = Date.now();
-
+  
     updatePreview();
+  
+    // Completa automaticamente la lettera dopo 700 ms
+    letterTimer = setTimeout(() => {
+      finishLetter();
+    }, 700);
+  
+    // Dopo 1600 ms aggiunge uno spazio tra le parole
+    wordTimer = setTimeout(() => {
+      if (input.value && !input.value.endsWith(" ")) {
+        input.value += " ";
+      }
+    }, 1600);
   }
-
+  
   transmitButton.addEventListener("pointerup", endPress);
   transmitButton.addEventListener("pointercancel", endPress);
+
 
   // IMPOSTAZIONI
   const frequency = document.getElementById("frequency");
