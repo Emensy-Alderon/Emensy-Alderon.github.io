@@ -350,9 +350,11 @@
       let changed = false;
       snapshot.docChanges().forEach(change => {
         if (change.type === "added") {
+          // Non scartare i messaggi con serverTimestamp ancora in attesa:
+          // Firebase può consegnarli inizialmente con createdAt temporaneamente null.
           const data = change.doc.data();
-          if (data.createdAt) {
-            sessionMessages.push(data);
+          if (!sessionMessages.some(message => message.id === change.doc.id)) {
+            sessionMessages.push({ ...data, id: change.doc.id });
             changed = true;
           }
         }
@@ -412,9 +414,11 @@
     }
   });
 
-  // Trasmissione manuale: pausa breve = fine lettera, pausa lunga = spazio.
+  // Trasmissione manuale: pulsante e barra spaziatrice condividono
+  // esattamente le stesse funzioni di pressione e rilascio.
   let currentCode = "";
   let pressStart = 0;
+  let activeInput = null;
   let letterTimer = null;
   let wordTimer = null;
   let audioContext = null;
@@ -425,12 +429,17 @@
     morsePreview.textContent = currentCode || " ";
   }
 
+  function updateCounter() {
+    $("counter").textContent = input.value.length + " / 60";
+  }
+
   function finishLetter() {
     if (!currentCode) return;
     const letter = REVERSE_MORSE[currentCode];
     if (letter) {
-      input.value += letter;
-      $("counter").textContent = input.value.length + " / 60";
+      // Le lettere composte in Morse vengono inserite in minuscolo.
+      input.value += letter.toLowerCase();
+      updateCounter();
     } else {
       statusElement.textContent = "Sequenza Morse non riconosciuta: " + currentCode;
     }
@@ -466,24 +475,24 @@
     gainNode = null;
   }
 
-  transmitButton.addEventListener("pointerdown", event => {
-    event.preventDefault();
-    if (pressStart) return;
+  function beginPress(source) {
+    if (pressStart) return false;
 
     clearTimeout(letterTimer);
     clearTimeout(wordTimer);
     pressStart = Date.now();
+    activeInput = source;
     transmitButton.classList.add("active");
     startTone();
+    return true;
+  }
 
-    try { transmitButton.setPointerCapture(event.pointerId); } catch {}
-  });
-
-  function endPress() {
-    if (!pressStart) return;
+  function endPress(source) {
+    if (!pressStart || activeInput !== source) return;
 
     const duration = Date.now() - pressStart;
     pressStart = 0;
+    activeInput = null;
     stopTone();
     transmitButton.classList.remove("active");
 
@@ -495,37 +504,44 @@
       finishLetter();
       if (input.value && !input.value.endsWith(" ")) {
         input.value += " ";
-        $("counter").textContent = input.value.length + " / 60";
+        updateCounter();
       }
     }, Number($("wordPause").value));
   }
 
-  transmitButton.addEventListener("pointerup", endPress);
-  transmitButton.addEventListener("pointercancel", endPress);
-  transmitButton.addEventListener("lostpointercapture", endPress);
+  transmitButton.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    if (!beginPress("pointer")) return;
+    try { transmitButton.setPointerCapture(event.pointerId); } catch {}
+  });
 
-  // Barra spaziatrice: trasmette solo quando non si sta scrivendo in un campo.
-  let spacebarPressed = false;
-  function isTypingTarget(target) {
-    return target instanceof HTMLElement &&
-      (target.isContentEditable ||
-       ["TEXTAREA", "INPUT", "SELECT", "BUTTON"].includes(target.tagName));
+  transmitButton.addEventListener("pointerup", () => endPress("pointer"));
+  transmitButton.addEventListener("pointercancel", () => endPress("pointer"));
+  transmitButton.addEventListener("lostpointercapture", () => endPress("pointer"));
+
+  // La barra spaziatrice è un secondo comando per lo stesso trasmettitore:
+  // keydown equivale a pointerdown e keyup equivale a pointerup.
+  function isTextEntry(target) {
+    return target instanceof HTMLElement && (
+      target.isContentEditable ||
+      ["TEXTAREA", "INPUT", "SELECT"].includes(target.tagName) ||
+      (target.tagName === "BUTTON" && target !== transmitButton)
+    );
   }
 
+  let spacebarPressed = false;
+
   document.addEventListener("keydown", event => {
-    if (event.code !== "Space" || isTypingTarget(event.target)) return;
+    if (event.code !== "Space" || isTextEntry(event.target)) return;
     event.preventDefault();
-    if (event.repeat || spacebarPressed || pressStart) return;
-    spacebarPressed = true;
-    pressStart = Date.now();
-    transmitButton.classList.add("active");
-    startTone();
+    if (event.repeat || spacebarPressed) return;
+    if (beginPress("keyboard")) spacebarPressed = true;
   });
 
   function releaseSpacebar() {
     if (!spacebarPressed) return;
     spacebarPressed = false;
-    endPress();
+    endPress("keyboard");
   }
 
   document.addEventListener("keyup", event => {
