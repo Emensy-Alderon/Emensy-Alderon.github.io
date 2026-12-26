@@ -1,226 +1,137 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
   <title>Mors — Timus</title>
-
   <style>
     * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      background: #101114;
-      color: #eeeeef;
+      margin: 0; background: #101114; color: #eeeeef;
       font-family: Arial, sans-serif;
     }
-
     header {
-      padding: 22px;
-      border-bottom: 1px solid #303137;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    h1 { margin: 0; font-size: 25px; letter-spacing: 4px; }
-
-    button, input, textarea, select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: 1px solid #45464d;
-      border-radius: 9px;
-      padding: 10px 15px;
-      background: #25262c;
-      color: white;
-    }
-
-    button:hover { background: #34353d; }
-
-    main {
-      max-width: 760px;
-      margin: 25px auto;
-      padding: 0 16px;
-    }
-
-    .identity {
-      color: #aaa;
-      font-size: 14px;
-      margin-bottom: 15px;
-    }
-
-    .identity strong { color: #fff; }
-
-    .chat {
-      height: 390px;
-      overflow-y: auto;
-      background: #191a1f;
-      border: 1px solid #303137;
-      border-radius: 12px;
-      padding: 15px;
-    }
-
-    .message {
-      padding: 12px 0;
-      border-bottom: 1px solid #303137;
-      overflow-wrap: anywhere;
-    }
-
-    .message:last-child { border-bottom: none; }
-
-    .callsign {
-      color: #9cbbff;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-
-    .message-text { line-height: 1.5; }
-
-    .composer {
-      margin-top: 18px;
-      display: flex;
-      flex-direction: column;
+      padding: 20px 22px; border-bottom: 1px solid #303137;
+      display: flex; justify-content: space-between; align-items: center;
       gap: 12px;
     }
-
+    h1 { margin: 0; font-size: 25px; letter-spacing: 4px; }
+    button, input, textarea, select { font: inherit; }
+    button {
+      cursor: pointer; border: 1px solid #45464d; border-radius: 9px;
+      padding: 10px 15px; background: #25262c; color: white;
+    }
+    button:hover { background: #34353d; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    main { max-width: 760px; margin: 25px auto; padding: 0 16px; }
+    .identity { color: #aaa; font-size: 14px; margin-bottom: 15px; }
+    .identity strong { color: #fff; }
+    .chat {
+      height: 390px; overflow-y: auto; background: #191a1f;
+      border: 1px solid #303137; border-radius: 12px; padding: 15px;
+    }
+    .message { padding: 12px 0; border-bottom: 1px solid #303137; overflow-wrap: anywhere; }
+    .message:last-child { border-bottom: none; }
+    .callsign { color: #9cbbff; font-size: 13px; font-weight: bold; margin-bottom: 6px; }
+    .message-text { line-height: 1.5; white-space: pre-wrap; }
+    .message-morse { color: #9cbbff; margin-top: 5px; line-height: 1.5; overflow-wrap: anywhere; }
+    .composer { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
     textarea {
-      width: 100%;
-      resize: vertical;
-      min-height: 75px;
-      background: #191a1f;
-      color: white;
-      border: 1px solid #45464d;
-      border-radius: 9px;
-      padding: 12px;
+      width: 100%; resize: vertical; min-height: 75px; background: #191a1f;
+      color: white; border: 1px solid #45464d; border-radius: 9px; padding: 12px;
     }
-
-    .send-row {
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .send {
-      background: #345b9b;
-      border-color: #5279b8;
-    }
-
+    .send-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .counter, .small-note { color: #999; font-size: 12px; }
+    .send { background: #345b9b; border-color: #5279b8; }
     .transmit {
-      margin-top: 25px;
-      width: 100%;
-      min-height: 105px;
-      border-radius: 15px;
-      background: #252b37;
-      border: 1px solid #52617b;
-      font-size: 20px;
-      font-weight: bold;
-      touch-action: none;
-      user-select: none;
+      margin-top: 25px; width: 100%; min-height: 105px; border-radius: 15px;
+      background: #252b37; border: 1px solid #52617b; font-size: 20px;
+      font-weight: bold; touch-action: none; user-select: none;
     }
-
     .transmit.active { background: #435d89; }
-
-    .hint {
-      text-align: center;
-      color: #999;
-      font-size: 13px;
-      line-height: 1.6;
+    .hint { text-align: center; color: #999; font-size: 13px; line-height: 1.6; }
+    .morse-instructions {
+      margin: 12px 0 4px; padding: 13px 15px; text-align: center;
+      background: #202632; border: 1px solid #435574; border-radius: 10px;
+      color: #e8edf7; font-size: 15px; line-height: 1.8;
     }
-
+    .morse-instructions strong { color: #b7ceff; }
     .morse-preview {
-      min-height: 25px;
-      color: #9cbbff;
-      text-align: center;
-      overflow-wrap: anywhere;
+      min-height: 25px; color: #9cbbff; text-align: center; overflow-wrap: anywhere;
+      font-family: ui-monospace, monospace;
     }
-
     details {
-      margin-top: 25px;
-      padding: 15px;
-      background: #191a1f;
-      border: 1px solid #303137;
-      border-radius: 10px;
+      margin-top: 25px; padding: 15px; background: #191a1f;
+      border: 1px solid #303137; border-radius: 10px;
     }
-
-    details label {
-      display: block;
-      margin-top: 15px;
-      color: #ccc;
-    }
-
-    details input, details select {
-      margin-top: 7px;
-      width: 100%;
-    }
-
-    .status {
-      color: #aaa;
-      font-size: 12px;
-      margin-top: 15px;
-      text-align: center;
-    }
-
+    details label { display: block; margin-top: 15px; color: #ccc; }
+    details input, details select { margin-top: 7px; width: 100%; }
+    details input[type="checkbox"] { width: auto; margin-right: 8px; }
+    .status { color: #aaa; font-size: 12px; margin-top: 15px; text-align: center; }
+    .status.error { color: #ff9a9a; }
     @media (max-width: 500px) {
       .chat { height: 350px; }
       header { padding: 17px; }
+      .send-row { align-items: flex-end; }
     }
   </style>
 </head>
-
 <body>
-
 <header>
   <h1>MORS</h1>
-  <button id="settingsButton">⚙ Impostazioni</button>
+  <button id="settingsButton" type="button">⚙ Impostazioni</button>
 </header>
 
 <main>
+  <div class="identity">Il tuo nominativo: <strong id="callsign">...</strong></div>
 
-  <div class="identity">
-    Il tuo nominativo: <strong id="callsign">...</strong>
-  </div>
-
-  <section class="chat" id="chat">
+  <section class="chat" id="chat" aria-live="polite">
     <div class="hint">Connessione alla frequenza in corso...</div>
   </section>
 
-  <div class="composer">
-    <textarea
-      id="messageInput"
-      maxlength="60"
-      placeholder="Scrivi un messaggio..."
-    ></textarea>
+  <div class="morse-instructions">
+    <strong>PUNTO ·</strong> pressione breve
+    &nbsp; · &nbsp;
+    <strong>LINEA −</strong> pressione lunga
+    <br>
+    Pausa breve = fine lettera · Pausa lunga = spazio
+    <br>
+    Puoi usare anche la <strong>BARRA SPAZIATRICE</strong> per trasmettere.
+  </div>
 
+  <div class="composer">
+    <textarea id="messageInput" maxlength="60" placeholder="Scrivi un messaggio..." aria-label="Messaggio"></textarea>
     <div class="send-row">
-      <button class="send" id="sendButton">Invia messaggio →</button>
+      <span class="counter" id="counter">0 / 60</span>
+      <button class="send" id="sendButton" type="button" disabled>Invia messaggio →</button>
     </div>
   </div>
 
-  <button class="transmit" id="transmitButton">
+  <button class="transmit" id="transmitButton" type="button">
     Tieni premuto per trasmettere
   </button>
-
-  <p class="hint">
-    Pressione breve = punto (·)<br>
-    Pressione lunga = linea (−)<br>
-    Pausa = separazione tra lettere e parole
-  </p>
-
-  <div class="morse-preview" id="morsePreview"></div>
+  <div class="morse-preview" id="morsePreview" aria-live="polite"></div>
 
   <details id="settings">
     <summary>Impostazioni della stazione</summary>
-
     <label>
       Frequenza audio: <span id="frequencyValue">600</span> Hz
-      <input id="frequency" type="range"
-        min="200" max="1500" value="600">
+      <input id="frequency" type="range" min="200" max="1500" value="600">
     </label>
-
+    <label>
+      Pausa per chiudere una lettera: <span id="letterPauseValue">700</span> ms
+      <input id="letterPause" type="range" min="300" max="1800" step="50" value="700">
+    </label>
+    <label>
+      Pausa per inserire uno spazio: <span id="wordPauseValue">1600</span> ms
+      <input id="wordPause" type="range" min="800" max="4000" step="100" value="1600">
+    </label>
+    <p class="small-note">La pausa per lo spazio deve essere più lunga di quella per la lettera.</p>
+    <label>
+      Volume audio: <span id="volumeValue">8</span>%
+      <input id="volume" type="range" min="1" max="20" value="8">
+    </label>
     <label>
       Visualizzazione messaggi
       <select id="displayMode">
@@ -229,41 +140,22 @@
         <option value="morse">Solo Morse</option>
       </select>
     </label>
-
     <label>
       <input id="audioEnabled" type="checkbox" checked>
       Audio attivo
     </label>
+    <p class="small-note">Le impostazioni vengono salvate su questo dispositivo.</p>
   </details>
 
-  <div class="status" id="status">
-    Inizializzazione...
-  </div>
-
+  <div class="status" id="status">Inizializzazione...</div>
 </main>
 
 <script type="module">
-
-  // FIREBASE
-  import { initializeApp }
-    from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
   import {
-    getAuth,
-    signInAnonymously
-  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-  import {
-    getFirestore,
-    collection,
-    addDoc,
-    serverTimestamp,
-    Timestamp,
-    query,
-    where,
-    orderBy,
-    limit,
-    onSnapshot
+    getFirestore, collection, addDoc, serverTimestamp,
+    query, orderBy, limit, onSnapshot
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -280,297 +172,372 @@
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  // ELEMENTI
-  const chat = document.getElementById("chat");
-  const input = document.getElementById("messageInput");
-  const sendButton = document.getElementById("sendButton");
-  const callsignElement = document.getElementById("callsign");
-  const statusElement = document.getElementById("status");
-  const transmitButton = document.getElementById("transmitButton");
-  const morsePreview = document.getElementById("morsePreview");
+  const $ = id => document.getElementById(id);
+  const chat = $("chat");
+  const input = $("messageInput");
+  const sendButton = $("sendButton");
+  const statusElement = $("status");
+  const transmitButton = $("transmitButton");
+  const morsePreview = $("morsePreview");
 
-  // NOMINATIVO PERSISTENTE
+  // Nominativo locale persistente. Non è ancora una prenotazione univoca globale.
   function getCallSign() {
     let saved = localStorage.getItem("morsCallSign");
-
-    if (!saved) {
-      const number = Math.floor(1000 + Math.random() * 9000);
-      saved = "IT" + number;
+    if (!saved || !/^IT\d{4}$/.test(saved)) {
+      saved = "IT" + Math.floor(1000 + Math.random() * 9000);
       localStorage.setItem("morsCallSign", saved);
     }
-
     return saved;
   }
-
   const callSign = getCallSign();
-  callsignElement.textContent = callSign;
-
-  
-  // ALFABETO MORSE COMPLETO
+  $("callsign").textContent = callSign;
 
   const MORSE = {
-    // LETTERE
-    A: ".-", B: "-...", C: "-.-.", D: "-..",
-    E: ".", F: "..-.", G: "--.", H: "....",
-    I: "..", J: ".---", K: "-.-", L: ".-..",
-    M: "--", N: "-.", O: "---", P: ".--.",
-    Q: "--.-", R: ".-.", S: "...", T: "-",
-    U: "..-", V: "...-", W: ".--", X: "-..-",
-    Y: "-.--", Z: "--..",
-
-    // NUMERI
-    0: "-----",
-    1: ".----",
-    2: "..---",
-    3: "...--",
-    4: "....-",
-    5: ".....",
-    6: "-....",
-    7: "--...",
-    8: "---..",
-    9: "----.",
-
-    // PUNTEGGIATURA
-    ".": ".-.-.-",
-    ",": "--..--",
-    "?": "..--..",
-    "!": "-.-.--",
-    "'": ".----.",
-    '"': ".-..-.",
-    ":": "---...",
-    ";": "-.-.-.",
-    "/": "-..-.",
-    "(": "-.--.",
-    ")": "-.--.-",
-    "&": ".-...",
-    
-    // SIMBOLI
-    "=": "-...-",
-    "+": ".-.-.",
-    "-": "-....-",
-    "_": "..--.-",
-    "$": "...-..-",
-    "@": ".--.-.",
-    
-    // SPAZIO
-    " ": "/"
+    A:".-", B:"-...", C:"-.-.", D:"-..", E:".", F:"..-.",
+    G:"--.", H:"....", I:"..", J:".---", K:"-.-", L:".-..",
+    M:"--", N:"-.", O:"---", P:".--.", Q:"--.-", R:".-.",
+    S:"...", T:"-", U:"..-", V:"...-", W:".--", X:"-..-",
+    Y:"-.--", Z:"--..",
+    0:"-----", 1:".----", 2:"..---", 3:"...--", 4:"....-",
+    5:".....", 6:"-....", 7:"--...", 8:"---..", 9:"----.",
+    ".":".-.-.-", ",":"--..--", "?":"..--..", "!":"-.-.--",
+    "'":".----.", '"':".-..-.", ":":"---...", ";":"-.-.-.",
+    "/":"-..-.", "(":"-.--.", ")":"-.--.-", "&":".-...",
+    "=":"-...-", "+":".-.-.", "-":"-....-", "_":"..--.-",
+    "$":"...-..-", "@":".--.-."
   };
 
   const REVERSE_MORSE = Object.fromEntries(
     Object.entries(MORSE).map(([letter, code]) => [code, letter])
   );
 
-  // CONVERSIONE TESTO -> MORSE
   function textToMorse(text) {
-    return text
-      .normalize("NFD")
+    const normalized = text.normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
-      .toUpperCase()
-      .split("")
-      .map(char => MORSE[char] || "")
-      .filter(Boolean)
-      .join(" ");
+      .toUpperCase();
+
+    return normalized.split("").map(char => {
+      if (char === " ") return "/";
+      return MORSE[char] || null;
+    });
   }
 
-  // AUTENTICAZIONE E CHAT
-  // Mostra solo messaggi successivi all'apertura della pagina.
-  const sessionStartedAt = Date.now();
+  function renderMessages(messages) {
+    const mode = $("displayMode").value;
+    chat.replaceChildren();
+
+    if (messages.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "hint";
+      empty.textContent = "Nessun nuovo messaggio in questa sessione. Scrivi per iniziare!";
+      chat.appendChild(empty);
+      return;
+    }
+
+    for (const data of messages) {
+      const message = document.createElement("div");
+      message.className = "message";
+
+      const name = document.createElement("div");
+      name.className = "callsign";
+      name.textContent = data.callSign || "STAZIONE";
+
+      const body = document.createElement("div");
+      body.className = "message-text";
+
+      if (mode === "text" || mode === "both") {
+        const text = document.createElement("div");
+        text.textContent = data.text || "";
+        body.appendChild(text);
+      }
+
+      if (mode === "morse" || mode === "both") {
+        const morse = document.createElement("div");
+        morse.className = "message-morse";
+        morse.textContent = data.morse || "";
+        body.appendChild(morse);
+      }
+
+      message.append(name, body);
+      chat.appendChild(message);
+    }
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  // Impostazioni persistenti sul dispositivo.
+  const settingDefaults = {
+    frequency: "600", letterPause: "700", wordPause: "1600",
+    volume: "8", displayMode: "both", audioEnabled: "true"
+  };
+  function loadSettings() {
+    for (const [key, fallback] of Object.entries(settingDefaults)) {
+      const value = localStorage.getItem("mors_" + key) ?? fallback;
+      if (key === "audioEnabled") $(key).checked = value === "true";
+      else $(key).value = value;
+    }
+    $("frequencyValue").textContent = $("frequency").value;
+    $("letterPauseValue").textContent = $("letterPause").value;
+    $("wordPauseValue").textContent = $("wordPause").value;
+    $("volumeValue").textContent = $("volume").value;
+  }
+  function saveSetting(key, value) {
+    localStorage.setItem("mors_" + key, String(value));
+  }
+  loadSettings();
+
+  $("frequency").addEventListener("input", () => {
+    $("frequencyValue").textContent = $("frequency").value;
+    saveSetting("frequency", $("frequency").value);
+    if (oscillator) oscillator.frequency.value = Number($("frequency").value);
+  });
+  $("letterPause").addEventListener("input", () => {
+    $("letterPauseValue").textContent = $("letterPause").value;
+    saveSetting("letterPause", $("letterPause").value);
+    if (Number($("wordPause").value) <= Number($("letterPause").value)) {
+      const adjusted = Math.min(4000, Number($("letterPause").value) + 300);
+      $("wordPause").value = String(adjusted);
+      $("wordPauseValue").textContent = adjusted;
+      saveSetting("wordPause", adjusted);
+    }
+  });
+  $("wordPause").addEventListener("input", () => {
+    const minimum = Number($("letterPause").value) + 100;
+    if (Number($("wordPause").value) <= Number($("letterPause").value)) {
+      $("wordPause").value = String(Math.min(4000, minimum));
+    }
+    $("wordPauseValue").textContent = $("wordPause").value;
+    saveSetting("wordPause", $("wordPause").value);
+  });
+  $("volume").addEventListener("input", () => {
+    $("volumeValue").textContent = $("volume").value;
+    saveSetting("volume", $("volume").value);
+    if (gainNode) gainNode.gain.value = Number($("volume").value) / 100;
+  });
+  $("displayMode").addEventListener("change", () => {
+    saveSetting("displayMode", $("displayMode").value);
+    renderMessages(sessionMessages);
+  });
+  $("audioEnabled").addEventListener("change", () => {
+    saveSetting("audioEnabled", $("audioEnabled").checked);
+    if (!$("audioEnabled").checked) stopTone();
+  });
+
+  // Stato della sessione: i messaggi già presenti all'apertura non vengono mostrati.
+  let sessionMessages = [];
+  let listenerReady = false;
+  let currentUid = null;
 
   try {
     const credential = await signInAnonymously(auth);
-    const uid = credential.user.uid;
-
-    statusElement.textContent = "Connesso alla rete Mors";
+    currentUid = credential.user.uid;
 
     const messagesQuery = query(
       collection(db, "publicMessages"),
-      where("createdAt", ">=", Timestamp.fromMillis(sessionStartedAt)),
-      orderBy("createdAt", "asc"),
+      orderBy("createdAt", "desc"),
       limit(100)
     );
 
-    chat.innerHTML = "";
-
     onSnapshot(messagesQuery, snapshot => {
-      snapshot.docChanges().forEach(change => {
-        if (change.type === "added") {
-          addMessage(change.doc.data());
-        }
-      });
-    }, error => {
-      statusElement.textContent = "Errore chat: " + error.message;
-    });
-
-    // INVIO MESSAGGIO
-    sendButton.addEventListener("click", async () => {
-      const text = input.value.trim();
-
-      if (!text) return;
-      if (text.length > 60) return;
-
-      sendButton.disabled = true;
-
-      try {
-        const morse = textToMorse(text);
-
-        await addDoc(collection(db, "publicMessages"), {
-          callSign: callSign,
-          ownerUid: uid,
-          text: text,
-          morse: morse,
-          createdAt: serverTimestamp()
-        });
-
-        input.value = "";
-      } catch (error) {
-        alert("Impossibile inviare: " + error.message);
+      if (!listenerReady) {
+        listenerReady = true; // Ignora lo storico iniziale.
+        chat.replaceChildren();
+        renderMessages(sessionMessages);
+        statusElement.textContent = "Connesso alla rete Mors";
+        sendButton.disabled = false;
+        return;
       }
 
-      sendButton.disabled = false;
+      let changed = false;
+      snapshot.docChanges().forEach(change => {
+        if (change.type === "added") {
+          const data = change.doc.data();
+          if (data.createdAt) {
+            sessionMessages.push(data);
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) {
+        sessionMessages = sessionMessages.slice(-100);
+        renderMessages(sessionMessages);
+      }
+    }, error => {
+      statusElement.textContent = "Errore chat: " + error.message;
+      statusElement.classList.add("error");
     });
 
   } catch (error) {
-    statusElement.textContent =
-      "Errore di connessione Firebase: " + error.message;
+    statusElement.textContent = "Errore di connessione Firebase: " + error.message;
+    statusElement.classList.add("error");
   }
 
- 
-  // TRASMISSIONE MANUALE MORSE
-  
+  // Invio del messaggio: i caratteri non supportati vengono segnalati.
+  $("counter").textContent = "0 / 60";
+  input.addEventListener("input", () => {
+    $("counter").textContent = input.value.length + " / 60";
+  });
+
+  sendButton.addEventListener("click", async () => {
+    const text = input.value.trim();
+    if (!text || !currentUid) return;
+
+    const codes = textToMorse(text);
+    if (codes.some(code => code === null)) {
+      alert("Il messaggio contiene un carattere non supportato dal codice Morse.");
+      return;
+    }
+
+    const morse = codes.join(" ");
+    if (text.length > 60 || morse.length > 500) {
+      alert("Il messaggio è troppo lungo.");
+      return;
+    }
+
+    sendButton.disabled = true;
+    try {
+      await addDoc(collection(db, "publicMessages"), {
+        callSign,
+        ownerUid: currentUid,
+        text,
+        morse,
+        createdAt: serverTimestamp()
+      });
+      input.value = "";
+      $("counter").textContent = "0 / 60";
+    } catch (error) {
+      alert("Impossibile inviare il messaggio: " + error.message);
+    } finally {
+      sendButton.disabled = false;
+    }
+  });
+
+  // Trasmissione manuale: pausa breve = fine lettera, pausa lunga = spazio.
   let currentCode = "";
-  let lastRelease = 0;
-  let audioContext = null;
-  let oscillator = null;
   let pressStart = 0;
   let letterTimer = null;
   let wordTimer = null;
-  
+  let audioContext = null;
+  let oscillator = null;
+  let gainNode = null;
+
   function updatePreview() {
-    morsePreview.textContent = currentCode;
+    morsePreview.textContent = currentCode || " ";
   }
-  
+
   function finishLetter() {
     if (!currentCode) return;
-  
-    const letter = REVERSE_MORSE[currentCode] || "";
-  
-    input.value += letter;
+    const letter = REVERSE_MORSE[currentCode];
+    if (letter) {
+      input.value += letter;
+      $("counter").textContent = input.value.length + " / 60";
+    } else {
+      statusElement.textContent = "Sequenza Morse non riconosciuta: " + currentCode;
+    }
     currentCode = "";
-  
     updatePreview();
   }
-  
+
   function startTone() {
-    if (!document.getElementById("audioEnabled").checked) return;
-  
+    if (!$("audioEnabled").checked) return;
     try {
-      if (!audioContext) {
-        audioContext = new AudioContext();
-      }
-  
+      if (!audioContext) audioContext = new AudioContext();
       audioContext.resume();
-  
+
       oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-  
-      oscillator.frequency.value =
-        Number(document.getElementById("frequency").value);
-  
-      gain.gain.value = 0.08;
-  
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
+      gainNode = audioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = Number($("frequency").value);
+      gainNode.gain.value = Number($("volume").value) / 100;
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
       oscillator.start();
-  
     } catch (error) {
       console.warn("Audio non disponibile", error);
     }
   }
-  
+
   function stopTone() {
     if (oscillator) {
-      try {
-        oscillator.stop();
-      } catch {}
-  
+      try { oscillator.stop(); } catch {}
       oscillator.disconnect();
       oscillator = null;
     }
+    gainNode = null;
   }
-  
+
   transmitButton.addEventListener("pointerdown", event => {
     event.preventDefault();
-  
     if (pressStart) return;
-  
+
     clearTimeout(letterTimer);
     clearTimeout(wordTimer);
-  
     pressStart = Date.now();
-  
     transmitButton.classList.add("active");
-  
     startTone();
-  
-    try {
-      transmitButton.setPointerCapture(event.pointerId);
-    } catch {}
+
+    try { transmitButton.setPointerCapture(event.pointerId); } catch {}
   });
-  
+
   function endPress() {
     if (!pressStart) return;
-  
+
     const duration = Date.now() - pressStart;
     pressStart = 0;
-  
     stopTone();
     transmitButton.classList.remove("active");
-  
+
     currentCode += duration < 250 ? "." : "-";
-    lastRelease = Date.now();
-  
     updatePreview();
-  
-    // Completa automaticamente la lettera dopo 700 ms
-    letterTimer = setTimeout(() => {
-      finishLetter();
-    }, 700);
-  
-    // Dopo 1600 ms aggiunge uno spazio tra le parole
+
+    letterTimer = setTimeout(finishLetter, Number($("letterPause").value));
     wordTimer = setTimeout(() => {
+      finishLetter();
       if (input.value && !input.value.endsWith(" ")) {
         input.value += " ";
+        $("counter").textContent = input.value.length + " / 60";
       }
-    }, 1600);
+    }, Number($("wordPause").value));
   }
-  
+
   transmitButton.addEventListener("pointerup", endPress);
   transmitButton.addEventListener("pointercancel", endPress);
+  transmitButton.addEventListener("lostpointercapture", endPress);
 
+  // Barra spaziatrice: trasmette solo quando non si sta scrivendo in un campo.
+  let spacebarPressed = false;
+  function isTypingTarget(target) {
+    return target instanceof HTMLElement &&
+      (target.isContentEditable ||
+       ["TEXTAREA", "INPUT", "SELECT", "BUTTON"].includes(target.tagName));
+  }
 
-  // IMPOSTAZIONI
-  const frequency = document.getElementById("frequency");
-
-  frequency.addEventListener("input", () => {
-    document.getElementById("frequencyValue").textContent =
-      frequency.value;
-
-    if (oscillator) {
-      oscillator.frequency.value = Number(frequency.value);
-    }
+  document.addEventListener("keydown", event => {
+    if (event.code !== "Space" || isTypingTarget(event.target)) return;
+    event.preventDefault();
+    if (event.repeat || spacebarPressed || pressStart) return;
+    spacebarPressed = true;
+    pressStart = Date.now();
+    transmitButton.classList.add("active");
+    startTone();
   });
 
-  document.getElementById("settingsButton")
-    .addEventListener("click", () => {
-      const settings = document.getElementById("settings");
-      settings.open = !settings.open;
+  function releaseSpacebar() {
+    if (!spacebarPressed) return;
+    spacebarPressed = false;
+    endPress();
+  }
 
-      if (settings.open) {
-        settings.scrollIntoView({ behavior: "smooth" });
-      }
-    });
+  document.addEventListener("keyup", event => {
+    if (event.code === "Space") releaseSpacebar();
+  });
+  window.addEventListener("blur", releaseSpacebar);
 
+  $("settingsButton").addEventListener("click", () => {
+    const settings = $("settings");
+    settings.open = !settings.open;
+    if (settings.open) settings.scrollIntoView({ behavior: "smooth" });
+  });
 </script>
-
 </body>
 </html>
