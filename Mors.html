@@ -61,6 +61,28 @@
       min-height: 25px; color: #9cbbff; text-align: center; overflow-wrap: anywhere;
       font-family: ui-monospace, monospace;
     }
+    .morse-reference-wrap {
+      display: flex; align-items: flex-start; gap: 12px; margin-top: 10px;
+    }
+    .morse-reference-toggle { flex: 0 0 auto; }
+    .morse-reference {
+      flex: 1; min-width: 0; padding: 14px; background: #191a1f;
+      border: 1px solid #435574; border-radius: 10px;
+    }
+    .morse-reference[hidden] { display: none; }
+    .morse-reference h2 { margin: 0 0 10px; font-size: 16px; color: #b7ceff; }
+    .morse-reference-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 12px;
+      font: 13px/1.6 ui-monospace, monospace;
+    }
+    .morse-reference-grid span { white-space: nowrap; }
+    .morse-reference-grid b { color: #b7ceff; display: inline-block; min-width: 22px; }
+    @media (max-width: 600px) {
+      .morse-reference-wrap { flex-direction: column; }
+      .morse-reference-toggle { width: 100%; }
+      .morse-reference { width: 100%; }
+      .morse-reference-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     details {
       margin-top: 25px; padding: 15px; background: #191a1f;
       border: 1px solid #303137; border-radius: 10px;
@@ -112,6 +134,15 @@
     Tieni premuto per trasmettere
   </button>
   <div class="morse-preview" id="morsePreview" aria-live="polite"></div>
+
+  <div class="morse-reference-wrap">
+    <button class="morse-reference-toggle" id="morseReferenceButton" type="button"
+      aria-expanded="false" aria-controls="morseReference">☷ Alfabeto Morse</button>
+    <aside class="morse-reference" id="morseReference" hidden>
+      <h2>Tabella del codice Morse</h2>
+      <div class="morse-reference-grid" id="morseReferenceGrid"></div>
+    </aside>
+  </div>
 
   <details id="settings">
     <summary>Impostazioni della stazione</summary>
@@ -210,6 +241,24 @@
   const REVERSE_MORSE = Object.fromEntries(
     Object.entries(MORSE).map(([letter, code]) => [code, letter])
   );
+
+  // Tabella consultabile: usa la stessa mappa dell'invio dei messaggi.
+  const referenceGrid = $("morseReferenceGrid");
+  for (const [character, code] of Object.entries(MORSE)) {
+    const item = document.createElement("span");
+    const symbol = document.createElement("b");
+    symbol.textContent = character;
+    item.append(symbol, document.createTextNode(" " + code));
+    referenceGrid.appendChild(item);
+  }
+
+  $("morseReferenceButton").addEventListener("click", () => {
+    const panel = $("morseReference");
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    $("morseReferenceButton").setAttribute("aria-expanded", String(opening));
+    $("morseReferenceButton").textContent = opening ? "✕ Chiudi alfabeto" : "☷ Alfabeto Morse";
+  });
 
   function textToMorse(text) {
     const normalized = text.normalize("NFD")
