@@ -51,12 +51,6 @@
     }
     .transmit.active { background: #435d89; }
     .hint { text-align: center; color: #999; font-size: 13px; line-height: 1.6; }
-    .morse-instructions {
-      margin: 12px 0 4px; padding: 13px 15px; text-align: center;
-      background: #202632; border: 1px solid #435574; border-radius: 10px;
-      color: #e8edf7; font-size: 15px; line-height: 1.8;
-    }
-    .morse-instructions strong { color: #b7ceff; }
     .morse-preview {
       min-height: 25px; color: #9cbbff; text-align: center; overflow-wrap: anywhere;
       font-family: ui-monospace, monospace;
@@ -112,15 +106,7 @@
     <div class="hint">Connessione alla frequenza in corso...</div>
   </section>
 
-  <div class="morse-instructions">
-    <strong>PUNTO ·</strong> pressione breve
-    &nbsp; · &nbsp;
-    <strong>LINEA −</strong> pressione lunga
-    <br>
-    Pausa breve = fine lettera · Pausa lunga = spazio
-    <br>
-    Puoi usare anche la <strong>BARRA SPAZIATRICE</strong> per trasmettere.
-  </div>
+
 
   <div class="composer">
     <textarea id="messageInput" maxlength="60" placeholder="Scrivi un messaggio..." aria-label="Messaggio"></textarea>
